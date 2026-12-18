@@ -147,7 +147,7 @@ The app uses the **fhirclient.js** library (version 3.0.1). The library carries 
 
 All scopes are read-only and limited to the selected patient. The server may grant fewer scopes than requested. If a scope is not granted, the related request fails with a 401 or 403 response; that card explains that permission was not granted, and the rest of the page continues to work.
 
-**Redirect URI:** `index.html`, which fhirclient.js expands to `https://adriennatan.github.io/my-health-snapshot/index.html`. After approval, the authorization server sends the browser to this address with the authorization code. The address must match the app's registered configuration, so that an authorization code can only be delivered to the genuine app and not to another site.
+**Redirect URI:** `index.html`, which fhirclient.js expands to `https://adriennatan.github.io/my-health-snapshot/index.html`. After approval, the authorization server sends the browser to this address with the authorization code. The address must match the app's registered configuration, so that an authorization code can only be delivered to the genuine app and not to another site. The SMART Health IT sandbox is a testing environment and accepts any client ID and redirect URI without prior registration; a production authorization server would reject a redirect URI that does not match the app's registration.
 
 **Starting authorization:** `FHIR.oauth2.authorize()` in `launch.html` (steps 2–4 above).
 
