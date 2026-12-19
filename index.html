@@ -510,12 +510,40 @@
         var rr = (o.referenceRange || [])[0];
         var range = rr && rr.low && rr.high ? fmtNum(rr.low.value, 2) + "–" + fmtNum(rr.high.value, 2) + " " + (rr.high.unit || "") : (rr && rr.text) || NOT_RECORDED;
         var flag = o.interpretation && o.interpretation[0] ? conceptText(o.interpretation[0]) : null;
-        return '<tr><td>' + esc(conceptText(o.code) || "Test not named") + '</td><td>' + esc(obsValue(o)) +
+        return '<tr><td>' + labName(o) + '</td><td>' + esc(obsValue(o)) +
           (flag ? ' <span class="tag high">' + esc(flag) + '</span>' : '') + '</td><td>' + esc(range) + '</td><td>' + esc(fmtDate(obsDate(o))) + '<div class="sub">' + esc(ageText(obsDate(o))) + '</div>' +
           (isOld(obsDate(o)) ? '<span class="tag old" style="margin-left:0">Older result</span>' : '') + '</td></tr>';
       }).join("") + '</tbody></table>' +
       '<p class="sub">Showing the latest available result for each test (up to 15) from the latest ' + list.length + ' lab records returned. "Not recorded" means the server did not include that detail.</p>',
       latest.length + " tests");
+  }
+
+  // Plain-language names for common lab tests, keyed by LOINC code.
+  // The official name from the record is still shown underneath, so nothing is hidden.
+  var LAB_NAMES = {
+    "718-7": "Hemoglobin", "4544-3": "Hematocrit", "789-8": "Red blood cell count",
+    "6690-2": "White blood cell count", "777-3": "Platelet count", "787-2": "Average red cell size (MCV)",
+    "785-6": "Hemoglobin per red cell (MCH)", "786-4": "Hemoglobin concentration (MCHC)",
+    "21000-5": "Red cell size variation (RDW)", "32207-3": "Platelet size variation (PDW)",
+    "32623-1": "Average platelet size (MPV)", "33914-3": "Kidney function (eGFR)",
+    "2093-3": "Total cholesterol", "2085-9": "HDL (\u201cgood\u201d) cholesterol",
+    "18262-6": "LDL (\u201cbad\u201d) cholesterol", "13457-7": "LDL (\u201cbad\u201d) cholesterol",
+    "2571-8": "Triglycerides", "2339-0": "Blood sugar (glucose)", "2345-7": "Blood sugar (glucose)",
+    "4548-4": "Average blood sugar (HbA1c)", "38483-4": "Creatinine (kidney)", "2160-0": "Creatinine (kidney)",
+    "6299-2": "Urea nitrogen (kidney)", "3094-0": "Urea nitrogen (kidney)",
+    "2947-0": "Sodium", "2951-2": "Sodium", "6298-4": "Potassium", "2823-3": "Potassium",
+    "2069-3": "Chloride", "2075-0": "Chloride", "20565-8": "Carbon dioxide", "2028-9": "Carbon dioxide",
+    "49765-1": "Calcium", "17861-6": "Calcium", "1742-6": "Liver enzyme (ALT)", "1920-8": "Liver enzyme (AST)",
+    "6768-6": "Alkaline phosphatase", "1975-2": "Bilirubin", "2885-2": "Total protein", "1751-7": "Albumin"
+  };
+  function labName(o) {
+    var official = conceptText(o.code) || "Test not named";
+    var codings = (o.code && o.code.coding) || [], plain = null;
+    for (var i = 0; i < codings.length && !plain; i++) {
+      if (/loinc/i.test(codings[i].system || "")) plain = LAB_NAMES[codings[i].code] || null;
+    }
+    if (!plain || plain === official) return esc(official);
+    return esc(plain) + '<div class="sub">' + esc(official) + '</div>';
   }
   </script>
 </body>
